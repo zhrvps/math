@@ -1,0 +1,73 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex"><title>Maths Practice</title>
+<script src="login.js?v=5547410f"></script><script src="pics.js?v=5547410f"></script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap"><link rel="stylesheet" href="style.css?v=5547410f"></head><body><div class="wrap">
+<header class="top"><div><h1 id="title">Maths Practice</h1><p class="who" id="who"></p></div><button type="button" class="btn g s" id="prog" aria-pressed="false">Progress</button></header>
+<div class="bar" id="bar"><label>Topic<select id="t"></select></label><label>Practise<select id="set"></select></label><label>Questions<select id="kind"><option value="">All questions</option><option value="p">From your papers</option><option value="n">New questions</option></select></label></div>
+<p class="sub status" id="status"></p><p class="save" id="save" role="status"></p>
+<main class="card" id="stage"></main></div>
+<script src="math.js?v=5547410f"></script><script src="forms.js?v=5547410f"></script><script src="ask.js?v=5547410f"></script><script src="flag.js?v=5547410f"></script><script src="store.js?v=5547410f"></script><script src="questions.js?v=5547410f"></script>
+<script>
+(function(){
+const ALL=window.MQ,TOPICS=window.MTOPICS,SMALL=["Fractions","Money","Circles","Volume"],$=s=>document.querySelector(s),who=(window.FAMILY||{}).name||"";
+if(!who)return;   // login.js shows the sign-in screen
+const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])),FN="https://yezqrwjtwwhnuawmjeod.supabase.co/functions/v1/math-mark";
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+/* parts of one question: (b) shows the answer of (a), so (a) always comes first */
+const base=q=>q.key.replace(/([0-9])[a-z]$/,"$1"),ORD=new Map(ALL.map((q,i)=>[q.key,i]));
+const VER={};ALL.forEach(q=>{for(const n in q.im||{})if(q.im[n].p)VER[q.im[n].p]=q.im[n].v});window.PICV=n=>VER[n];
+let topic="",kind="",set="round",Q=null,W=ALL,view="quiz",token=0;
+const D=STORE(ALL,{topic:()=>view==="quiz"&&Q&&Q.k<Q.L.length?Q.L[Q.k].topic:"",slow:()=>view==="quiz"&&Q&&Q.k<Q.L.length&&!Q.done,
+  onState:(t,c)=>{$("#save").textContent=t;$("#save").className="save "+c},onRemote:()=>{menus();if(!Q||(!Q.k&&!Q.done&&!Q.touched))begin()}});
+const SIZE=()=>SMALL.includes(topic)?10:20,fresh=()=>W.filter(q=>!D.seen(q.key)),trk=()=>W.filter(q=>D.tricky(q.key)).sort((a,b)=>D.last(a.key)-D.last(b.key)),dueL=()=>W.filter(q=>D.due(q.key)).sort((a,b)=>D.dueDay(a.key)-D.dueDay(b.key));
+const pool=()=>{W=ALL.filter(q=>(!topic||q.topic===topic)&&(!kind||(kind==="n")===!!q.new))};
+/* mixed order, but the parts of one question stay together and in order */
+const groups=L=>{const m=new Map();L.forEach(q=>{const b=base(q);m.has(b)?m.get(b).push(q):m.set(b,[q])});return [...m.values()].map(g=>g.sort((a,b)=>ORD.get(a.key)-ORD.get(b.key)))},mix=L=>shuffle(groups(L)).flat();
+/* a round: up to 3 to review today, 3 tricky ones when there are more than 10, new questions, then tricky, then the ones seen longest ago. All topics mixed: at most 6 big questions (3 marks or more). */
+function round(){const n=SIZE(),P=[],big=()=>P.filter(q=>q.m>=3).length,add=(L,max=99)=>{let c=0;for(const q of L){if(P.length>=n||c>=max)break;if(P.includes(q)||(!topic&&q.m>=3&&big()>=6))continue;
+      const before=ALL.filter(x=>x!==q&&base(x)===base(q)&&ORD.get(x.key)<ORD.get(q.key)&&W.includes(x)&&!D.seen(x.key)&&!P.includes(x));if(!D.seen(q.key)&&before.length)continue;P.push(q);c++}};
+  const t=trk();add(dueL(),3);if(t.length>10)add(t,3);add(mix(fresh()));add(t);add(W.filter(q=>D.seen(q.key)&&!D.tricky(q.key)).sort((a,b)=>D.last(a.key)-D.last(b.key)));return mix(P)}
+function menus(){const cnt=(t,k)=>ALL.filter(q=>(!t||q.topic===t)&&(!k||(k==="n")===!!q.new)).length;
+  $("#t").innerHTML=[["","All topics mixed"],...TOPICS.map(t=>[t,t])].map(([v,l])=>`<option value="${esc(v)}"${v===topic?" selected":""}>${esc(l)} (${cnt(v,kind)})</option>`).join("");
+  $("#set").innerHTML=[["round",`Next round (${Math.min(SIZE(),W.length)})`],["new",`Only new (${fresh().length})`],["tricky",`Only tricky (${trk().length})`],["due",`Review today (${dueL().length})`]].map(([v,l])=>`<option value="${v}"${v===set?" selected":""}>${l}</option>`).join("");
+  $("#title").textContent=topic||"All topics mixed";document.title=(topic||"All topics")+" · Maths Practice";
+  $("#status").innerHTML=`Not done yet: <b>${fresh().length}</b> of ${W.length} · Tricky: <b>${trk().length}</b>${dueL().length?` · Review today: <b>${dueL().length}</b>`:""}`}
+function begin(){view="quiz";$("#prog").setAttribute("aria-pressed","false");$("#bar").hidden=$("#status").hidden=false;pool();menus();const L=set==="new"?mix(fresh()):set==="tricky"?mix(trk()):set==="due"?mix(dueL()):round();
+  if(!L.length){Q=null;token++;$("#stage").innerHTML=`<h2>${{new:"You have done every question here!",tricky:"No tricky questions here.",due:"Nothing to review today."}[set]||"No questions here."}</h2><p>${{tricky:"Questions that you get wrong will be kept here.",due:"Questions come back 3 days and 7 days after you learn them."}[set]||""}</p><div class="row"><button type="button" class="btn" data-round>Next round</button></div>`;return}
+  Q={L,k:0,R:[],done:false,touched:false};show();warm()}
+const need=q=>Object.values(q.im||{}).filter(m=>m.p);function warm(){PICS.warm([...new Set(Q.L.slice(0,40).flatMap(q=>need(q).map(m=>m.p)))])}
+async function show(){const q=Q.L[Q.k],me=++token,s=$("#stage");Q.done=false;
+  const head=`<div class="meta"><span>Question ${Q.k+1} of ${Q.L.length}</span><span>Right first time: ${Q.R.filter(r=>r.first).length}</span></div><div class="progress"><i style="width:${Q.k/Q.L.length*100}%"></i></div><div class="meta"><span class="tag${q.new?" new":""}">${q.new?"New question":"From your paper"}</span><span>${topic?"":esc(q.topic)+" · "}${q.new?"":`${esc(q.src)} · ${esc(q.no)} · `}${q.m} mark${q.m===1?"":"s"}</span></div>`;
+  s.innerHTML=head+`<p class="sub">Loading the picture…</p>`;
+  try{await Promise.all(need(q).map(async m=>{m.src=await PICS.get(m.p)}))}
+  catch(e){if(me!==token)return;s.innerHTML=head+`<p><b>The picture did not load.</b> Check the internet connection.</p><div class="row"><button type="button" class="btn" data-again>Try again</button><button type="button" class="btn g" data-skip>Skip this question</button></div>`;return}
+  if(me!==token)return;s.innerHTML=head+`<div class="ask"></div>`;const el=s.lastChild,at=Date.now(),was=D.tricky(q.key);el.addEventListener("input",()=>{if(Q)Q.touched=true});el.addEventListener("click",()=>{if(Q)Q.touched=true});
+  const keep=R=>{if(!q.opts)D.written(q,{at,ok:!!R.ok,first:!!R.first,unit:R.unit,sum:R.sum,err:R.err,tries:R.tries,pads:(R.pads||[]).filter(p=>p.d.length)})};
+  const call=async(b,ms)=>{const r=await FAMILY.fetch(FN,{method:"POST",signal:AbortSignal.timeout(ms),headers:{"Content-Type":"application/json"},body:JSON.stringify({k:q.key,...b})});if(!r.ok)throw new Error("error "+r.status);return r.json()};
+  ASK(el,q,{imgs:q.im||{},ai:({lines,t})=>call({do:"hint",t,w:lines},25000),unit:async u=>(await call({do:"unit",u},12000)).same===true,late:keep,
+    done(R){Q.done=true;Q.R[Q.k]=R;const m=D.record(q.key,!!R.first);D.count(!!R.first,q);keep(R);menus();
+      const tip=m||(R.first?"":was?"This question stays on your tricky list.":"This question is now on your tricky list. It will come back in later rounds.");
+      if(tip){const p=document.createElement("p");p.className="tip";p.textContent=tip;el.querySelector(".f").append(p)}
+      const b=document.createElement("button");b.type="button";b.className="btn";b.id="next";b.textContent=Q.k+1<Q.L.length?"Next question":"See my score";b.onclick=next;el.querySelector("slot").append(b);b.focus({preventScroll:true});
+      const f=document.createElement("div");el.append(f);FLAG(f,q,R)}});
+  if(Q.k)$("#stage").scrollIntoView({block:"start"})}
+function next(){if(!Q||!Q.done)return;Q.done=false;Q.k++;Q.k<Q.L.length?show():results()}
+function results(){token++;D.round();const n=Q.L.length,y=Q.R.filter(r=>r&&r.first).length,h=Q.R.filter(r=>r&&r.ok&&!r.first).length,wrong=Q.L.filter((q,i)=>!Q.R[i]||!Q.R[i].first);
+  $("#stage").innerHTML=`<div class="score">${y}/${n}</div><h2>${y===n?"Perfect score!":y/n>=.8?"Excellent work!":y/n>=.5?"Good effort. Keep practising!":"Keep going. Every try helps you learn!"}</h2><p class="sub">Right first time: ${y}. Right after a hint: ${h}. Not right yet: ${n-y-h}.</p><div class="row"><button type="button" class="btn" data-round>Next round</button>${wrong.length?`<button type="button" class="btn g" data-wrong>Practise these ${wrong.length} again</button>`:""}<a class="btn g" href="index.html" style="text-decoration:none">All topics</a></div>
+    <ul class="res">${Q.L.map((q,i)=>{const r=Q.R[i],c=!r?"n":r.first?"y":r.ok?"h":"n";return `<li class="${c}"><span class="k">${{y:"✓",h:"~",n:"✗"}[c]}</span><span>${esc(q.new?`New question · ${q.topic}`:`${q.src} · ${q.no}`)}<br><span class="sub">${{y:"right first time",h:"right after a hint",n:"not right yet"}[c]}</span></span></li>`}).join("")}</ul>`;
+  Q.wrong=wrong;$("#stage").scrollIntoView({block:"start"})}
+async function progress(){view="progress";token++;$("#prog").setAttribute("aria-pressed","true");$("#bar").hidden=$("#status").hidden=true;$("#stage").innerHTML="<p>Loading…</p>";D.flush();const me=token,r=await D.days();if(me!==token)return;
+  const t=D.today(),wk=D.today(new Date(Date.now()-6*864e5)),sum=L=>L.reduce((a,x)=>({s:a.s+x.seconds,q:a.q+x.questions,c:a.c+x.correct}),{s:0,q:0,c:0}),fmt=s=>{const m=Math.round(s/60);return m<60?m+" min":Math.floor(m/60)+" h "+m%60+" min"},pc=x=>x.q?Math.round(x.c/x.q*100)+"%":"–",tile=(l,x)=>`<div class="tile"><span>${l}</span><b>${fmt(x.s)}</b><span>${x.q} questions · ${pc(x)} right</span></div>`,n=f=>ALL.filter(q=>f(q.key)).length;
+  $("#stage").innerHTML=`<h2>Your progress</h2><p>Done: <b>${n(D.seen)}</b> of ${ALL.length} questions · Tricky now: <b>${n(D.tricky)}</b> · Learned: <b>${n(D.know)}</b></p><div class="tiles">${tile("Today",sum(r.list.filter(x=>x.date===t)))}${tile("Last 7 days",sum(r.list.filter(x=>x.date>=wk)))}${tile("All time",sum(r.list))}</div>${r.ok?"":'<p class="sub">Can’t reach the saved practice now. This is only from this device.</p>'}${r.list.length?`<table class="days"><thead><tr><th>Day</th><th>Time</th><th>Questions</th><th>Right</th></tr></thead><tbody>${r.list.slice(0,30).map(x=>`<tr><td>${new Date(x.date+"T00:00").toLocaleDateString("en-SG",{weekday:"short",day:"numeric",month:"short"})}</td><td>${fmt(x.seconds)}</td><td>${x.questions}</td><td>${pc({q:x.questions,c:x.correct})}</td></tr>`).join("")}</tbody></table>`:"<p>No practice yet.</p>"}<div class="row"><button type="button" class="btn" data-back>Back to practice</button></div>`}
+/* tap a picture to make it bigger */
+function zoom(im){const d=document.createElement("div"),back=document.activeElement;let big=false;d.className="zoom";d.tabIndex=-1;d.setAttribute("role","dialog");d.setAttribute("aria-modal","true");d.setAttribute("aria-label","Picture");d.innerHTML=`<div class="zbar"><button type="button" class="btn g s" data-b>Bigger</button><button type="button" class="btn s" data-x>Close</button></div><div class="zpan"><img alt="${esc(im.alt)}"></div>`;
+  const i=d.querySelector("img"),p=d.querySelector(".zpan"),b=d.querySelector("[data-b]"),w=im.naturalWidth||im.width,h=im.naturalHeight||im.height;i.src=im.src;const fit=()=>{const k=Math.min((p.clientWidth-24)/w,(p.clientHeight-24)/h);i.style.width=Math.round(w*k*(big?2.2:1))+"px";b.textContent=big?"Fit":"Bigger"},close=()=>{removeEventListener("resize",fit);d.remove();back&&back.focus&&back.focus({preventScroll:true})};
+  b.onclick=i.onclick=()=>{big=!big;fit()};d.querySelector("[data-x]").onclick=close;p.onclick=e=>{if(e.target===p)close()};d.onkeydown=e=>{e.stopPropagation();if(e.key==="Escape")close()};addEventListener("resize",fit);document.body.append(d);fit();d.querySelector("[data-x]").focus()}
+$("#stage").addEventListener("click",e=>{const x=e.target;if(x.matches(".q .pic img")&&!x.parentNode.querySelector(".prot"))return zoom(x);const b=x.closest("button");if(!b)return;const d=b.dataset;
+  if("round" in d){set="round";begin()}else if("again" in d)show();else if("skip" in d){Q.done=true;next()}else if("wrong" in d){const L=mix(Q.wrong);Q={L,k:0,R:[],done:false,touched:false};show();warm()}else if("back" in d)begin()});
+$("#t").onchange=e=>{topic=e.target.value;history.replaceState(null,"",topic?"#t="+encodeURIComponent(topic):location.pathname);begin()};$("#set").onchange=e=>{set=e.target.value;begin()};$("#kind").onchange=e=>{kind=e.target.value;begin()};
+$("#prog").onclick=()=>view==="quiz"?progress():begin();
+document.addEventListener("keydown",e=>{if(/INPUT|TEXTAREA|SELECT|BUTTON/.test(e.target.tagName)||view!=="quiz"||!Q)return;if(!Q.done&&/^[1-4]$/.test(e.key)){const b=document.querySelectorAll("#stage .opt")[e.key-1];b&&!b.disabled&&b.click()}});
+$("#who").innerHTML=`Practising as <b>${esc(who)}</b> · <button type="button" class="lk" id="out">Switch account</button> · <a href="index.html">All topics</a>`;$("#out").onclick=()=>FAMILY.signOut();
+const go=()=>{const h=location.hash;set=h==="#review"?"due":"round";let t="";if(h.startsWith("#t="))try{t=decodeURIComponent(h.slice(3))}catch(e){}topic=TOPICS.includes(t)?t:"";begin()};addEventListener("hashchange",go);go();D.start();
+})();
+</script></body></html>
