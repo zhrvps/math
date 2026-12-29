@@ -257,7 +257,7 @@ function drawGrid(id){const L=TGRID[id];
 ["topics"].forEach(id=>$("#"+id).addEventListener("click",ev=>{const b=ev.target.closest(".tile");if(!b)return;const i=+b.dataset.i,t=TGRID[id][i].t;TOPEN[id]=TOPEN[id]===t?null:t;drawGrid(id);const n=$(`#${id} .tile[data-i="${i}"]`);n.focus({preventScroll:true});const d=$(`#${id} .tdet`);if(d)d.scrollIntoView({block:"nearest"})}));
 function render(){
   renderWritten();
-  const who=$("#who").value,days=+$("#range").value;try{localStorage.setItem("math-dash-filters",JSON.stringify({v:2,who,range:days}))}catch(e){}
+  const who=$("#who").value,days=+$("#range").value;try{localStorage.setItem("math-dash-filters",JSON.stringify({v:2,...($("#who").options.length>1?{who}:{}),range:days}))}catch(e){}
   const mine=ROWS.filter(x=>x.learner===who),usage=mine.filter(x=>x.kind==="usage"),mainRow=mine.filter(x=>x.kind==="learner"&&x.chapter===STORE_CH&&x.data).sort((a,b)=>a.updated_at<b.updated_at?1:-1)[0];
   const today=new Date();const dates=[];for(let i=days-1;i>=0;i--){const d=new Date(today);d.setDate(d.getDate()-i);dates.push(ymd(d))}
   const from=dates[0];
