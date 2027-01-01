@@ -47,7 +47,7 @@ window.STORE=function(ALL,O){
   /* ---- answers he typed or drew ---- */
   const hash=k=>{let h=5381;for(const c of k)h=(h*33^c.charCodeAt(0))>>>0;return "w-"+h.toString(36)};
   /* a row may hold 200 kB: old drawings go first, the text always stays */
-  const fit=h=>{h=h.slice(-10);for(let i=0;i<h.length&&JSON.stringify(h).length>120000;i++){h[i]={...h[i],pads:undefined,tries:h[i].tries.map(({s,...x})=>x)}}return h};
+  const fit=h=>{h=h.slice(-10);for(let i=0;i<h.length&&JSON.stringify(h).length>120000;i++){h[i]={...h[i],tries:h[i].tries.map(({s,...x})=>x)}}return h};
   let wq=Promise.resolve();
   function written(q,a){const all=get(WK,{}),k=hash(q.key),r=all[k]||{h:[]};r.k=q.key;r.src=q.src||"";r.n=q.no||"";r.tp=q.topic;r.m=q.m;r.h=fit(r.h.filter(x=>x.at!==a.at).concat(a));r.un=1;all[k]=r;put(WK,all);sendW()}
   function sendW(){if(!WHO)return;wq=wq.then(async()=>{const all=get(WK,{});for(const k in all)if(all[k].un){const r=all[k],was=JSON.stringify(r.h);
