@@ -18,7 +18,17 @@ function protractor(host,im){const W=im.w,H=im.h,R=Math.min(W,H)*.42;let x=W*.5,
   const at=e=>{const r=s.getBoundingClientRect();return [(e.clientX-r.left)/r.width*W,(e.clientY-r.top)/r.height*H]};
   s.onpointerdown=e=>{const k=e.target.dataset&&e.target.dataset.m;if(!k)return;e.preventDefault();const p=at(e);m={k,dx:x-p[0],dy:y-p[1]};try{s.setPointerCapture(e.pointerId)}catch(_){}};
   s.onpointermove=e=>{if(!m)return;const p=at(e);if(m.k==="move"){x=Math.max(0,Math.min(W,p[0]+m.dx));y=Math.max(0,Math.min(H,p[1]+m.dy))}else a=Math.round(Math.atan2(p[1]-y,p[0]-x)*1800/Math.PI)/10;draw()};s.onpointerup=s.onpointercancel=()=>{m=null}}
-window.ASK=function(el,q,o){const I=o.imgs||{},pic=k=>{const m=I[k];return `<span class="pic"><img src="${m.src}" width="${m.w}" height="${m.h}" alt="${esc(m.alt)}" style="width:${m.dw||Math.round(m.w/2)}px"></span>`},qh=P(q.q.replace(/\[\[(.+?)\]\]/g,"@@$1@@")).replace(/@@(.+?)@@/g,(m,k)=>pic(k)),first=(q.q.match(/\[\[(.+?)\]\]/)||[])[1];
+/* a question with parts: q.q = what all parts share, q.parts = [{p:"a", m, q, a|opts|form, ...}]. All parts stand together, as in the exam.
+   Each part has its own Check and one hint. The steps of every part come only when all parts are done, so (b) never shows the answer of (a).
+   done() once: ok/first = all parts; tries carry p. ai() and unit() get the part as the last value. */
+window.ASK=(el,q,o)=>{if(!q.parts)return one(el,q,o);
+  const I=o.imgs||{},pic=k=>{const m=I[k];return `<span class="pic"><img src="${m.src}" width="${m.w}" height="${m.h}" alt="${esc(m.alt)}" style="width:${m.dw||Math.round(m.w/2)}px"></span>`},N=q.parts.length,res=[],K=[];
+  el.innerHTML=`<div class="q">${P(q.q.replace(/\[\[(.+?)\]\]/g,"@@$1@@")).replace(/@@(.+?)@@/g,(m,k)=>pic(k))}</div>${q.parts.map(x=>`<section class="part" aria-label="Part ${x.p}"><div class="ph"><b>(${x.p})</b><span class="sub">${x.m} mark${x.m===1?"":"s"}</span></div><div class="pa"></div></section>`).join("")}<div class="f"></div><div class="row"><slot></slot></div>`;
+  const all=()=>{const R={tries:[],err:[],parts:{}};res.forEach((r,i)=>{r.tries.forEach(t=>{t.p=q.parts[i].p;R.tries.push(t)});r.err.forEach(c=>R.err.includes(c)||R.err.push(c));if(r.unit)R.unit=1;if(r.sum)R.sum=1;R.parts[q.parts[i].p]=r.first?2:r.ok?1:0});R.ok=res.every(r=>r.ok);R.first=res.every(r=>r.first);return R};
+  q.parts.forEach((x,i)=>{K[i]=one(el.querySelectorAll(".pa")[i],x,{imgs:I,part:x.p,ai:o.ai&&(b=>o.ai({...b,p:x.p})),unit:o.unit&&(u=>o.unit(u,x.p)),late:()=>{if(res.filter(Boolean).length===N&&o.late)o.late(all())},
+    done:r=>{res[i]=r;if(res.filter(Boolean).length<N)return;K.forEach(k=>k.steps());o.done&&o.done(all())}})});
+  return {reveal(){K.forEach(k=>k.reveal())}}};
+function one(el,q,o){const I=o.imgs||{},pic=k=>{const m=I[k];return `<span class="pic"><img src="${m.src}" width="${m.w}" height="${m.h}" alt="${esc(m.alt)}" style="width:${m.dw||Math.round(m.w/2)}px"></span>`},qh=P(q.q.replace(/\[\[(.+?)\]\]/g,"@@$1@@")).replace(/@@(.+?)@@/g,(m,k)=>pic(k)),first=(q.q.match(/\[\[(.+?)\]\]/)||[])[1];
   const R={tries:[],err:[]},isF=!!q.form;let tr=0,fin=false,busy=false,F=null,A=null,T=null,seeT=()=>{};
   el.innerHTML=`<div class="q">${qh}</div><div class="w"></div><div class="f" aria-live="polite"></div><div class="row"><button type="button" class="btn" data-go>Check</button><button type="button" class="btn g" data-dk>I don't know</button><slot></slot></div>`;
   if(q.tool==="protractor"&&first){const h=$(".pic",el);protractor(h,I[first]);h.insertAdjacentHTML("afterend",'<p class="sub">Drag the protractor to move it. Drag the orange handle to turn it.</p>')}
@@ -32,11 +42,13 @@ window.ASK=function(el,q,o){const I=o.imgs||{},pic=k=>{const m=I[k];return `<spa
     A.onkeydown=e=>{if(e.key==="Enter")go.click()}}
   const box=(k,h,t)=>{f.innerHTML=`<div class="fb ${k}"><h3>${h}</h3>${t.filter(Boolean).map(x=>`<p>${P(x)}</p>`).join("")}</div>`;f.scrollIntoView({block:"nearest"})};
   const err=c=>{if(c&&!R.err.includes(c))R.err.push(c)};
-  const end=(ok,h,t)=>{fin=true;R.ok=ok;R.first=ok&&tr<=1;if(!ok&&!R.err.length&&R.tries.length&&R.tries.every(x=>x.dk))err("start");if(!ok&&F&&["grid","cells","graph"].includes(q.form.type))err("draw");box(ok?"y":"n",h,t);
+  const end=(ok,h,t)=>{fin=true;R.ok=ok;R.first=ok&&tr<=1;if(!ok&&!R.err.length&&R.tries.length&&R.tries.every(x=>x.dk))err("start");if(!ok&&F&&["grid","cells","graph"].includes(q.form.type))err("draw");box(ok?"y":"n",h,o.part&&!ok?[...t.filter(x=>!/^(Read the steps|You will see)/.test(x)),"You will see the steps when all the parts are done."]:t);if(!o.part)steps();
+    [A,T].forEach(x=>x&&(x.disabled=true));w.querySelectorAll(".opt").forEach((b,i)=>{b.disabled=true;if(i===q.ok&&!o.part)b.classList.add("r")});F&&F.lock();go.hidden=dk.hidden=true;o.done&&o.done(R)};
+  const steps=()=>{if(o.part)f.querySelectorAll(".fb p").forEach(x=>/^You will see the steps/.test(x.textContent)&&x.remove());
     f.insertAdjacentHTML("beforeend",`<div class="sol"><h2>How to do it</h2><ol>${q.sol.map((x,i)=>typeof x==="object"?"":`<li>${P(x)}${typeof q.sol[i+1]==="object"?bars(q.sol[i+1]):""}</li>`).join("")}</ol>${q.show?`<p><b>Answer: ${pretty(q.show)}</b></p>`:q.opts?`<p><b>Answer: (${q.ok+1}) ${P(q.opts[q.ok])}</b></p>`:""}${q.wk&&q.work?`<p><b>Your working can look like this:</b></p><div class="wk">${q.wk.map(x=>`<div>${pretty(x)}</div>`).join("")}</div>`:""}${q.opts?`<details class="whys"><summary>Why are the other choices wrong?</summary>${q.why.map((x,i)=>x?`<p><b>(${i+1})</b> ${P(x)}</p>`:"").join("")}</details>`:""}${q.his?`<div class="then"><p><b>In your paper:</b> ${P(q.his)}</p>${q.then?`<p>${P(q.then)}</p>`:""}</div>`:""}</div>`);
-    [A,T].forEach(x=>x&&(x.disabled=true));w.querySelectorAll(".opt").forEach((b,i)=>{b.disabled=true;if(i===q.ok)b.classList.add("r")});F&&F.lock();go.hidden=dk.hidden=true;o.done&&o.done(R)};
+    };
   if(q.opts)w.onclick=e=>{const b=e.target.closest(".opt");if(!b||fin)return;tr++;const i=+b.dataset.o,ok=i===q.ok;if(!ok)b.classList.add("w");R.tries.push({t:`(${i+1})`});end(ok,ok?tr>1?"Correct now!":"Correct!":"Not this one",[ok?"":q.why[i],ok&&tr>1?"You used a hint, so you will see this question again later.":""])};
-  dk.onclick=()=>{if(fin||busy)return;if(!tr){tr=1;R.tries.push({t:"",dk:1});box("u","Try this first",[q.hint]);dk.textContent="Show me how to do it";return}tr=2;end(false,"Read the steps",["You will see this question again later."])};
+  dk.onclick=()=>{if(fin||busy)return;if(!tr){tr=1;R.tries.push({t:"",dk:1});box("u","Try this first",[q.hint]);dk.textContent=o.part?"Skip this part":"Show me how to do it";return}tr=2;end(false,o.part?"Not done":"Read the steps",["You will see this question again later."])};
   const ask=t=>box("u","Before we check",[t]);
   const FORM={money:"Look at how you wrote the money. How many digits do we write after the point?",clock:"The time is right. Which kind of clock does the question ask for?",simplest:"The value is right. Read what the question says about the form of the answer.",fraction:"The value is right. Read what the question says about the form of the answer.",asked:"Read which unit the question asks for."};
   go.onclick=async()=>{if(fin||busy||q.opts)return;let r,spell="",bad=[],lines=[],t="";
@@ -56,6 +68,6 @@ window.ASK=function(el,q,o){const I=o.imgs||{},pic=k=>{const m=I[k];return `<spa
         o.ai({lines,t}).catch(()=>null).then(h=>{if(h&&h.cause){err(h.cause);if(fin&&o.late)o.late(R)}if(say){if(h&&h.hint)me.h=h.hint;p.innerHTML=h&&h.hint?esc(h.hint):own}})}return}
     if(r.r==="unit"&&!F)return end(false,"The number is right, but not the unit",[({missing:"You did not write the unit.",wrong:"This unit is wrong.",extra:"This answer is a number of things. It does not need this unit.",ampm:"You did not write a.m. or p.m."}[r.why])+" In a test, you lose half a mark."]);
     end(false,F&&r.r==="unit"&&q.form.type==="grid"?"The shape is right, but not the labels":"Not correct yet",["Read the steps below. You will see this question again later."])};
-  return {reveal(){if(!fin){tr=2;end(false,"Answer",[])}}};
+  return {steps,reveal(){if(!fin){tr=2;end(false,"Answer",[])}}};
 };
 })();

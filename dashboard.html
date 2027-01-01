@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex"><title>Maths Dashboard</title>
-<script src="login.js?v=36662f0d"></script><script src="pics.js?v=36662f0d"></script>
+<script src="login.js?v=cfa6fd4e"></script><script src="pics.js?v=cfa6fd4e"></script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Atkinson+Hyperlegible:wght@400;700&family=Noto+Sans+SC:wght@400;700&display=swap">
 <style>
 /* Layout: parent's report — filters, headline numbers, daily chart, then the activity log and chapter progress. */
@@ -109,10 +109,10 @@ tr.les td div{font-size:12px}
   <section class="panel"><h2>Minutes practised per day</h2><div class="chart" id="chart"></div></section>
   <section class="panel"><h2>Daily activity</h2><p class="note" style="margin-top:-4px">Time = active practice: page on screen and touched in the last 45 seconds, or 2 minutes while he works on a question. Each day also lists its practice sessions (start–end) and on-screen time.</p><div class="tbl" id="log"></div></section>
 </div>
-<script src="math.js?v=36662f0d"></script><script src="ask.js?v=36662f0d"></script><script src="questions.js?v=36662f0d"></script>
+<script src="math.js?v=cfa6fd4e"></script><script src="ask.js?v=cfa6fd4e"></script><script src="questions.js?v=cfa6fd4e"></script>
 <script>
 const SUPA={url:"https://yezqrwjtwwhnuawmjeod.supabase.co",key:"sb_publishable_HTl05cHUNd1LJ_-ai8GaAw_oXjk-NCT"};
-const QS=new Map(window.MQ.map(q=>[q.key,q])),CAUSES={"Fractions":{"undone":4,"last":1,"read":9,"unit":2,"plan":3,"idea":2},"Angles":{"read":1,"idea":5,"undone":4,"calc":3,"last":3},"Money":{"undone":2,"last":2,"plan":6,"read":2,"unit":5,"calc":1},"Percentage":{"idea":2,"last":2,"undone":5,"unit":1,"read":1},"Shapes and Solids":{"read":3,"idea":4,"draw":3,"undone":1},"Whole Numbers and Decimals":{"last":4,"read":3,"calc":4,"plan":2,"unit":1},"Area and Perimeter":{"undone":2,"draw":2,"unit":2,"idea":1,"plan":2,"calc":1},"Patterns":{"last":2,"undone":3,"plan":3,"read":1},"Ratio":{"idea":2,"read":1,"undone":3,"plan":1,"last":1},"Circles":{"read":1,"plan":4,"unit":1},"Measurement and Time":{"last":2,"plan":1,"unit":1,"read":2},"Volume":{"last":2,"unit":1},"Rate":{"undone":3,"idea":2,"plan":1,"unit":1},"Average":{"idea":2,"read":2},"Tables and Graphs":{"plan":1,"read":2},"Algebra":{"last":1,"idea":1}},STORE_CH=101,TOPICS=window.MTOPICS.map(t=>[t,window.MQ.filter(q=>q.topic===t).length]);
+const QS=new Map(window.MQ.map(q=>[q.key,q])),CAUSES={"Fractions":{"undone":4,"last":1,"read":9,"unit":2,"plan":3,"idea":2},"Angles":{"read":1,"idea":5,"undone":4,"calc":3,"last":3},"Money":{"undone":2,"last":3,"plan":6,"unit":5,"read":1,"calc":1},"Percentage":{"idea":2,"last":2,"read":2,"undone":6,"unit":1},"Shapes and Solids":{"read":3,"idea":4,"draw":3,"last":1,"undone":1},"Whole Numbers and Decimals":{"read":3,"calc":4,"last":3,"plan":2,"unit":1},"Area and Perimeter":{"undone":2,"draw":2,"idea":1,"unit":1,"plan":2,"calc":1},"Patterns":{"last":2,"undone":3,"plan":3,"read":2},"Ratio":{"idea":2,"read":1,"undone":2,"plan":1,"last":1},"Circles":{"read":1,"plan":4,"unit":2},"Measurement and Time":{"last":2,"plan":1,"unit":1,"read":2},"Volume":{"last":1,"unit":1},"Rate":{"undone":3,"idea":2,"plan":1,"unit":1},"Average":{"idea":2,"read":2},"Tables and Graphs":{"plan":1,"read":1},"Algebra":{"last":1,"idea":1}},STORE_CH=101,TOPICS=window.MTOPICS.map(t=>[t,window.MQ.filter(q=>q.topic===t).length]);
 {const V={};window.MQ.forEach(q=>{for(const n in q.im||{})if(q.im[n].p)V[q.im[n].p]=q.im[n].v});window.PICV=n=>V[n]}   // for pics.js
 const pickPart=(d,t)=>{const ok=k=>QS.has(k)&&QS.get(k).topic===t;return {...d,items:(d.items||[]).filter(i=>i&&ok(i.k)),tricky:(d.tricky||[]).filter(ok)}};
 const nameOf=(k,d)=>{const q=QS.get(k)||d||{};return q.src?`${q.src} · ${q.no||q.n||""}`:`New question · ${q.topic?q.topic+" ":""}${k.split(" ")[1]||""}`};
@@ -162,18 +162,21 @@ let byDayRef={};
 const FLAG_CH=901;let FLAGS=[];
 const FSTAT={open:"To review",keep:"Website is right",fix:"Child is right, to fix",done:"Child is right, fixed"};
 const picHTML=m=>m.src?`<span class="pic"><img src="${m.src}" alt="${esc(m.alt)}" style="width:${m.dw}px"></span>`:`<button type="button" class="pic" aria-label="Make the picture bigger"><img data-p="${esc(m.p)}" width="${m.w}" height="${m.h}" style="width:${m.dw}px;aspect-ratio:${m.w}/${m.h}" alt="${esc(m.alt)}"></button>`;
-const qHTML=q=>PRETTY(q.q.replace(/\[\[(.+?)\]\]/g,"@@$1@@")).replace(/@@(.+?)@@/g,(m,k)=>q.im&&q.im[k]?picHTML(q.im[k]):"");
-const ansHTML=q=>q.opts?`(${q.ok+1}) ${PRETTY(q.opts[q.ok])}`:q.show?PRETTY1(q.show):q.form&&q.form.items&&q.form.type==="boxes"?q.form.items.map(x=>`${PRETTY(x.label)}: ${PRETTY1(x.show||"any right pair")}`).join("; "):q.form&&q.form.type==="tick"?q.form.rows.map((x,i)=>`${PRETTY(x)} ${esc(q.form.cols[q.form.ok[i]])}`).join("<br>"):q.form&&q.form.type==="choose"?q.form.items.map(x=>esc(x.o[x.ok])).join("; "):"A drawing. See the steps.";
+const PT=q=>(q.parts||[]).map(x=>({...x,im:q.im}));   // (a), (b) ... of one question
+const optsHTML=q=>q.opts?`<ul>${q.opts.map((o,i)=>`<li>(${i+1}) ${PRETTY(o)}</li>`).join("")}</ul>`:"";
+const qHTML=q=>q1HTML(q)+PT(q).map(x=>`<div><b>(${x.p})</b> ${q1HTML(x)}${optsHTML(x)}</div>`).join("");
+const q1HTML=q=>PRETTY(q.q.replace(/\[\[(.+?)\]\]/g,"@@$1@@")).replace(/@@(.+?)@@/g,(m,k)=>q.im&&q.im[k]?picHTML(q.im[k]):"");
+const ansHTML=q=>q.parts?PT(q).map(x=>`(${x.p}) ${ansHTML(x)}`).join("<br>"):q.opts?`(${q.ok+1}) ${PRETTY(q.opts[q.ok])}`:q.show?PRETTY1(q.show):q.form&&q.form.items&&q.form.type==="boxes"?q.form.items.map(x=>`${PRETTY(x.label)}: ${PRETTY1(x.show||"any right pair")}`).join("; "):q.form&&q.form.type==="tick"?q.form.rows.map((x,i)=>`${PRETTY(x)} ${esc(q.form.cols[q.form.ok[i]])}`).join("<br>"):q.form&&q.form.type==="choose"?q.form.items.map(x=>esc(x.o[x.ok])).join("; "):"A drawing. See the steps.";
 /* a drawing is shown as a picture of its own: text in it can never run as a program */
 const svgSrc=s=>"data:image/svg+xml;charset=utf-8,"+encodeURIComponent(s),numb=x=>Math.round(+x)||0;
 const over=(s,m)=>`<span class="ov">${m?m.src?`<img src="${m.src}" alt="">`:`<img data-p="${esc(m.p)}" width="${m.w}" height="${m.h}" alt="">`:""}<img${m?' class="top"':""} src="${svgSrc(s)}" alt="His drawing"></span>`;
 const drawHTML=(L,q)=>(L||[]).map(s=>over(s.replace(/^<svg([^>]*?)viewBox="(\S+ \S+) (\S+) (\S+)"/,(m,a,o,w,h)=>`<svg${a}width="${w}" height="${h}" viewBox="${o} ${w} ${h}"`),q&&q.form&&q.form.pic&&q.im?q.im[q.form.pic]:null)).join("");
-const stepsHTML=q=>`<ol>${q.sol.filter(x=>typeof x==="string").map(x=>`<li>${PRETTY(x)}</li>`).join("")}</ol>`;
+const stepsHTML=q=>q.parts?PT(q).map(x=>`<p><b>(${x.p})</b></p>${stepsHTML(x)}`).join(""):`<ol>${q.sol.filter(x=>typeof x==="string").map(x=>`<li>${PRETTY(x)}</li>`).join("")}</ol>`;
 function flagFull(d,learner){const q=QS.get(d.k),A=WRITTEN.filter(x=>x.learner===learner&&x.data.k===d.k).flatMap(x=>x.data.h);
   if(!q)return `<p class="note">This question is no longer on the site.</p>${d.picked?`<p>He answered: “${esc(d.picked)}”</p>`:""}`;
-  return `<div class="fq">${qHTML(q)}</div>${q.opts?`<ul>${q.opts.map((o,i)=>`<li>(${i+1}) ${PRETTY(o)}</li>`).join("")}</ul>`:""}
+  return `<div class="fq">${qHTML(q)}</div>${optsHTML(q)}
     <div class="two"><div><h3>His answer on the site</h3>${A.length?wAns(A[A.length-1],q):d.picked?`<p>${esc(d.picked)}</p>`:'<p class="note">Nothing saved.</p>'}</div><div><h3>Website’s answer</h3><p class="good"><b>${ansHTML(q)}</b></p></div></div>
-    <h3>Website’s steps</h3>${stepsHTML(q)}${q.his?`<h3>In his paper</h3><p>${PRETTY(q.his)}</p>`:""}`}
+    <h3>Website’s steps</h3>${stepsHTML(q)}${q.his||PT(q).some(x=>x.his)?`<h3>In his paper</h3>${q.his?`<p>${PRETTY(q.his)}</p>`:PT(q).filter(x=>x.his).map(x=>`<p>(${x.p}) ${PRETTY(x.his)}</p>`).join("")}`:""}`}
 /* One card per question. A card never moves after a decision: the two groups are made when the data is loaded (Refresh). */
 const FOPENS=new Set(),FEDIT=new Set(),FSAID={};let FGROUP={},FFIRST=true;
 const fid=x=>x.learner+"|"+x.key,gone=d=>!QS.has(d.k);
@@ -217,7 +220,7 @@ const WHYT={missing:"unit missing",wrong:"wrong unit",extra:"unit not needed",am
 function writtenDays(){const who=$("#who").value,D={};
   WRITTEN.filter(x=>x.learner===who).forEach(x=>x.data.h.forEach(a=>{const day=ymd(new Date(a.at)),q=(D[day]||(D[day]={}))[x.data.k]||(D[day][x.data.k]={d:x.data,L:[]});q.L.push(a)}));
   return Object.keys(D).sort().reverse().map(day=>({day,Q:Object.entries(D[day]).map(([k,q])=>{q.L.sort((a,b)=>a.at-b.at);return {...q,id:day+"|"+k,st:q.L[0].first?"first":q.L.some(a=>a.ok)?"later":"no"}}).sort((a,b)=>b.L[b.L.length-1].at-a.L[a.L.length-1].at)}))}
-function wAns(a,q){return `<p class="note">${new Date(a.at).toLocaleTimeString("en-SG",{hour:"numeric",minute:"2-digit"})}</p>${(a.tries||[]).map((t,i)=>t.dk?`<p class="say">He tapped “I don’t know”.</p>`:`<div class="say">${a.tries.length>1?`<p class="note">Try ${i+1}</p>`:""}${t.w?`<div class="wk">${t.w.split("\n").map(l=>{const c=MATHS.line(l).r;return `<div>${c==="bad"?'<b class="badc">✗</b> ':""}${PRETTY1(l)}</div>`}).join("")}</div>`:""}${drawHTML(t.s,q)}${t.s?"":`<p><b>Answer: ${PRETTY1(t.t||"–")}</b></p>`}<p class="${t.r==="yes"?"good":"badc"}">${t.r==="yes"?"✓ Right":t.r==="no"?"✗ Not right":"✗ The number or shape is right, but: "+(WHYT[t.why]||"check the labels or units")}</p>${t.h?`<p class="note">AI hint: ${esc(t.h)}</p>`:""}</div>`).join("")}${(a.err||[]).length?`<p class="note">Reason: ${a.err.map(c=>CN[c]||"").filter(Boolean).join(" · ")}</p>`:""}`}
+function wAns(a,q0){const T=a.tries||[],no=(t,i)=>T.slice(0,i+1).filter(x=>x.p===t.p).length,lab=(t,i)=>(t.p?`(${t.p}) `:"")+(T.filter(x=>x.p===t.p).length>1?`Try ${no(t,i)}`:""),Q=t=>q0&&t.p?PT(q0).find(x=>x.p===t.p):q0;return `<p class="note">${new Date(a.at).toLocaleTimeString("en-SG",{hour:"numeric",minute:"2-digit"})}</p>${T.map((t,i)=>t.dk?`<p class="say">${t.p?`(${t.p}) `:""}He tapped “I don’t know”.</p>`:`<div class="say">${lab(t,i)?`<p class="note">${lab(t,i)}</p>`:""}${t.w?`<div class="wk">${t.w.split("\n").map(l=>{const c=MATHS.line(l).r;return `<div>${c==="bad"?'<b class="badc">✗</b> ':""}${PRETTY1(l)}</div>`}).join("")}</div>`:""}${drawHTML(t.s,Q(t))}${t.s?"":`<p><b>Answer: ${PRETTY1(t.t||"–")}</b></p>`}<p class="${t.r==="yes"?"good":"badc"}">${t.r==="yes"?"✓ Right":t.r==="no"?"✗ Not right":"✗ The number or shape is right, but: "+(WHYT[t.why]||"check the labels or units")}</p>${t.h?`<p class="note">AI hint: ${esc(t.h)}</p>`:""}</div>`).join("")}${(a.err||[]).length?`<p class="note">Reason: ${a.err.map(c=>CN[c]||"").filter(Boolean).join(" · ")}</p>`:""}`}
 function renderWritten(){
   const A=writtenDays(),show=A.slice(0,WDAYS);
   $("#written").innerHTML=show.length?show.map(({day,Q})=>{const n=s=>Q.filter(q=>q.st===s).length,only=WONLY.has(day),L=only?Q.filter(q=>q.st!=="first"):Q;

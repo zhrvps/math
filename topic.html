@@ -1,18 +1,18 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="robots" content="noindex"><title>Maths Practice</title>
-<script src="login.js?v=36662f0d"></script><script src="pics.js?v=36662f0d"></script>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap"><link rel="stylesheet" href="style.css?v=36662f0d"></head><body><div class="wrap">
+<script src="login.js?v=cfa6fd4e"></script><script src="pics.js?v=cfa6fd4e"></script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap"><link rel="stylesheet" href="style.css?v=cfa6fd4e"></head><body><div class="wrap">
 <header class="top"><div><h1 id="title">Maths Practice</h1><p class="who" id="who"></p></div><button type="button" class="btn g s" id="prog" aria-pressed="false">Progress</button></header>
 <div class="bar" id="bar"><label>Topic<select id="t"></select></label><label>Practise<select id="set"></select></label><label>Questions<select id="kind"><option value="">All questions</option><option value="p">From your papers</option><option value="n">New questions</option></select></label></div>
 <p class="sub status" id="status"></p><p class="save" id="save" role="status"></p>
 <main class="card" id="stage"></main></div>
-<script src="math.js?v=36662f0d"></script><script src="forms.js?v=36662f0d"></script><script src="ask.js?v=36662f0d"></script><script src="flag.js?v=36662f0d"></script><script src="store.js?v=36662f0d"></script><script src="questions.js?v=36662f0d"></script>
+<script src="math.js?v=cfa6fd4e"></script><script src="forms.js?v=cfa6fd4e"></script><script src="ask.js?v=cfa6fd4e"></script><script src="flag.js?v=cfa6fd4e"></script><script src="store.js?v=cfa6fd4e"></script><script src="questions.js?v=cfa6fd4e"></script>
 <script>
 (function(){
 const ALL=window.MQ,TOPICS=window.MTOPICS,SMALL=["Fractions","Money","Circles","Volume"],$=s=>document.querySelector(s),who=(window.FAMILY||{}).name||"";
 if(!who)return;   // login.js shows the sign-in screen
 const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])),FN="https://yezqrwjtwwhnuawmjeod.supabase.co/functions/v1/math-mark";
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
-/* parts of one question: (b) shows the answer of (a), so (a) always comes first */
+/* questions of one paper number stay together and in order (the parts (a) and (b) of one question are one card: q.parts) */
 const base=q=>q.key.replace(/([0-9])[a-z]$/,"$1"),ORD=new Map(ALL.map((q,i)=>[q.key,i]));
 const VER={};ALL.forEach(q=>{for(const n in q.im||{})if(q.im[n].p)VER[q.im[n].p]=q.im[n].v});window.PICV=n=>VER[n];
 let topic="",kind="",set="round",Q=null,W=ALL,view="quiz",token=0;
@@ -36,19 +36,19 @@ function begin(){view="quiz";$("#prog").setAttribute("aria-pressed","false");$("
   Q={L,k:0,R:[],done:false,touched:false};show();warm()}
 const need=q=>Object.values(q.im||{}).filter(m=>m.p);function warm(){PICS.warm([...new Set(Q.L.slice(0,40).flatMap(q=>need(q).map(m=>m.p)))])}
 async function show(){const q=Q.L[Q.k],me=++token,s=$("#stage");Q.done=false;
-  const head=`<div class="meta"><span>Question ${Q.k+1} of ${Q.L.length}</span><span>Right first time: ${Q.R.filter(r=>r.first).length}</span></div><div class="progress"><i style="width:${Q.k/Q.L.length*100}%"></i></div><div class="meta"><span class="tag${q.new?" new":""}">${q.new?"New question":"From your paper"}</span><span>${topic?"":esc(q.topic)+" · "}${q.new?"":`${esc(q.src)} · ${esc(q.no)} · `}${q.m} mark${q.m===1?"":"s"}</span></div>`;
+  const head=`<div class="meta"><span>Question ${Q.k+1} of ${Q.L.length}</span><span>Right first time: ${Q.R.filter(r=>r.first).length}</span></div><div class="progress"><i style="width:${Q.k/Q.L.length*100}%"></i></div><div class="meta"><span class="tag${q.new?" new":""}">${q.new?"New question":"From your paper"}</span><span>${topic?"":esc(q.topic)+" · "}${q.new?"":`${esc(q.src)} · ${esc(q.no)} · `}${q.m} mark${q.m===1?"":"s"}</span>${q.calc===undefined?"":`<span class="calc">${q.calc?"Calculator allowed":"No calculator"}</span>`}</div>`;
   s.innerHTML=head+`<p class="sub">Loading the picture…</p>`;
   try{await Promise.all(need(q).map(async m=>{m.src=await PICS.get(m.p)}))}
   catch(e){if(me!==token)return;s.innerHTML=head+`<p><b>The picture did not load.</b> Check the internet connection.</p><div class="row"><button type="button" class="btn" data-again>Try again</button><button type="button" class="btn g" data-skip>Skip this question</button></div>`;return}
   if(me!==token)return;s.innerHTML=head+`<div class="ask"></div>`;const el=s.lastChild,at=Date.now(),was=D.tricky(q.key);el.addEventListener("input",()=>{if(Q)Q.touched=true});el.addEventListener("click",()=>{if(Q)Q.touched=true});
   const keep=R=>{if(!q.opts)D.written(q,{at,ok:!!R.ok,first:!!R.first,unit:R.unit,sum:R.sum,err:R.err,tries:R.tries})};
-  const call=async(b,ms)=>{const c=new AbortController(),tm=setTimeout(()=>c.abort(),ms);      // not AbortSignal.timeout: the iPad (iOS 14) does not have it
-    try{const r=await FAMILY.fetch(FN,{method:"POST",signal:c.signal,headers:{"Content-Type":"application/json"},body:JSON.stringify({k:q.key,...b})});if(!r.ok)throw new Error("error "+r.status);return await r.json()}finally{clearTimeout(tm)}};
-  ASK(el,q,{imgs:q.im||{},ai:({lines,t})=>call({do:"hint",t,w:lines},25000),unit:async u=>(await call({do:"unit",u},12000)).same===true,late:keep,
+  const call=async({p:part,...b},ms)=>{const c=new AbortController(),tm=setTimeout(()=>c.abort(),ms);      // not AbortSignal.timeout: the iPad (iOS 14) does not have it
+    try{const r=await FAMILY.fetch(FN,{method:"POST",signal:c.signal,headers:{"Content-Type":"application/json"},body:JSON.stringify({k:q.key+(part?` (${part})`:""),...b})});if(!r.ok)throw new Error("error "+r.status);return await r.json()}finally{clearTimeout(tm)}};
+  ASK(el,q,{imgs:q.im||{},ai:({lines,t,p})=>call({do:"hint",t,w:lines,p},25000),unit:async(u,p)=>(await call({do:"unit",u,p},12000)).same===true,late:keep,
     done(R){Q.done=true;Q.R[Q.k]=R;const m=D.record(q.key,!!R.first);D.count(!!R.first,q);keep(R);menus();
       const tip=m||(R.first?"":was?"This question stays on your tricky list.":"This question is now on your tricky list. It will come back in later rounds.");
-      if(tip){const p=document.createElement("p");p.className="tip";p.textContent=tip;el.querySelector(".f").append(p)}
-      const b=document.createElement("button");b.type="button";b.className="btn";b.id="next";b.textContent=Q.k+1<Q.L.length?"Next question":"See my score";b.onclick=next;el.querySelector("slot").append(b);b.focus({preventScroll:true});
+      if(tip){const p=document.createElement("p");p.className="tip";p.textContent=tip;[...el.querySelectorAll(".f")].pop().append(p)}
+      const b=document.createElement("button");b.type="button";b.className="btn";b.id="next";b.textContent=Q.k+1<Q.L.length?"Next question":"See my score";b.onclick=next;[...el.querySelectorAll("slot")].pop().append(b);b.focus({preventScroll:true});
       const f=document.createElement("div");el.append(f);FLAG(f,q,R)}});
   if(Q.k)$("#stage").scrollIntoView({block:"start"})}
 function next(){if(!Q||!Q.done)return;Q.done=false;Q.k++;Q.k<Q.L.length?show():results()}

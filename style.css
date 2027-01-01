@@ -26,6 +26,7 @@ table.tick{width:100%;align-self:stretch}.tick td:first-child{text-align:left}.t
 .boxes label{display:grid;grid-template-columns:minmax(90px,1fr) 2fr;gap:6px 12px;align-items:center}.boxes input.bad{border-color:var(--bad)}.rt{grid-column:2;color:var(--good)}.cho{line-height:2.6}.cho .btn{margin:0 4px}.btn.y{background:var(--goods)!important;border-color:var(--good)!important;color:var(--good)!important}
 .cg{display:flex;flex-wrap:wrap;gap:20px}.cg figure{margin:0;flex:1 1 220px;max-width:300px}.cg figcaption{text-align:center;font-size:16px}.draw text{user-select:none}.whys summary{cursor:pointer;font-weight:700}.whys p{margin-top:8px}.btn:disabled{opacity:.75;cursor:default}
 @media(max-width:480px){.q td,.q th{padding:5px 5px;font-size:15px}.q table{max-width:100%}}
+.part{border-top:2px solid var(--line);padding-top:16px;display:flex;flex-direction:column;gap:10px}.ph{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.ph b{font:700 20px/1.2 var(--display)}.pa{display:flex;flex-direction:column;gap:14px}
 /* practice page and home page, on top of ask.css */
 body{padding:env(safe-area-inset-top,0) env(safe-area-inset-right,0) env(safe-area-inset-bottom,0) env(safe-area-inset-left,0)}
 header h1{font-size:clamp(28px,6vw,40px)}a{color:var(--blue)}.who{font-size:15px;color:var(--muted)}.lk{background:none;border:0;padding:0;color:var(--blue);text-decoration:underline}
@@ -44,3 +45,4 @@ slot{display:contents}a.btn{display:inline-flex;align-items:center;text-decorati
 .tp{display:flex;flex-direction:column;gap:4px;height:100%;background:var(--surface);border:2px solid var(--line);border-radius:14px;padding:12px 14px;text-decoration:none;color:inherit}.tp:hover{border-color:var(--blue)}.tp b{font:700 19px/1.2 var(--display)}.tp span{font-size:14px;color:var(--muted)}.tp .progress{margin-top:auto;display:block}.tp.all{border-color:var(--blue);background:var(--soft)}
 .tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}@media(max-width:480px){.tiles{grid-template-columns:1fr}}.tile{border:2px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;font-size:14px;color:var(--muted)}.tile b{font:800 26px/1.2 var(--display);color:var(--ink)}
 table.days{width:100%;font-size:16px}.days td,.days th{border:0;border-bottom:1px solid var(--line);padding:8px 4px;text-align:right}.days td:first-child,.days th:first-child{text-align:left}
+.calc{border:1px solid var(--line);border-radius:999px;padding:1px 9px;font-weight:700}
