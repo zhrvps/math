@@ -42,7 +42,8 @@ async function show(){const q=Q.L[Q.k],me=++token,s=$("#stage");Q.done=false;
   catch(e){if(me!==token)return;s.innerHTML=head+`<p><b>The picture did not load.</b> Check the internet connection.</p><div class="row"><button type="button" class="btn" data-again>Try again</button><button type="button" class="btn g" data-skip>Skip this question</button></div>`;return}
   if(me!==token)return;s.innerHTML=head+`<div class="ask"></div>`;const el=s.lastChild,at=Date.now(),was=D.tricky(q.key);el.addEventListener("input",()=>{if(Q)Q.touched=true});el.addEventListener("click",()=>{if(Q)Q.touched=true});
   const keep=R=>{if(!q.opts)D.written(q,{at,ok:!!R.ok,first:!!R.first,unit:R.unit,sum:R.sum,err:R.err,tries:R.tries,pads:(R.pads||[]).filter(p=>p.d.length)})};
-  const call=async(b,ms)=>{const r=await FAMILY.fetch(FN,{method:"POST",signal:AbortSignal.timeout(ms),headers:{"Content-Type":"application/json"},body:JSON.stringify({k:q.key,...b})});if(!r.ok)throw new Error("error "+r.status);return r.json()};
+  const call=async(b,ms)=>{const c=new AbortController(),tm=setTimeout(()=>c.abort(),ms);      // not AbortSignal.timeout: the iPad (iOS 14) does not have it
+    try{const r=await FAMILY.fetch(FN,{method:"POST",signal:c.signal,headers:{"Content-Type":"application/json"},body:JSON.stringify({k:q.key,...b})});if(!r.ok)throw new Error("error "+r.status);return await r.json()}finally{clearTimeout(tm)}};
   ASK(el,q,{imgs:q.im||{},ai:({lines,t})=>call({do:"hint",t,w:lines},25000),unit:async u=>(await call({do:"unit",u},12000)).same===true,late:keep,
     done(R){Q.done=true;Q.R[Q.k]=R;const m=D.record(q.key,!!R.first);D.count(!!R.first,q);keep(R);menus();
       const tip=m||(R.first?"":was?"This question stays on your tricky list.":"This question is now on your tricky list. It will come back in later rounds.");
